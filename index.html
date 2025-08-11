@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Sentence Counter</title>
+  <style>
+    body { font-family: system-ui, Arial, sans-serif; display: grid; place-items: center; min-height: 100vh; background:#0f172a; color:#e5e7eb; }
+    .card { width: min(700px, 92vw); background:#111827; border:1px solid #334155; border-radius:16px; padding:24px; box-shadow: 0 10px 30px rgba(0,0,0,.35);}
+    h1 { margin: 0 0 12px; font-size: 20px; }
+    p.hint { margin-top:0; color:#94a3b8; }
+    .row { display:flex; gap:12px; margin:14px 0; }
+    input[type="text"]{ flex:1; padding:12px 14px; border-radius:12px; border:1px solid #334155; background:#0b1220; color:#e5e7eb; }
+    button{ padding:12px 16px; border:0; border-radius:12px; cursor:pointer; background:#2563eb; color:white; font-weight:600; }
+    .results{ display:grid; grid-template-columns: repeat(3,1fr); gap:12px; margin-top:12px;}
+    .stat{ background:#0b1220; border:1px solid #334155; border-radius:12px; padding:12px; text-align:center;}
+    .err{ color:#fca5a5; margin-top:6px; min-height:1em;}
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>Sentence Counter</h1>
+    <p class="hint">Enter a sentence that <strong>ends with a period (.)</strong>. Words are separated by a single space.</p>
+
+    <div class="row">
+      <input id="sentence" type="text" placeholder="e.g. I love code a lot." />
+      <button id="go">Count</button>
+    </div>
+    <div id="err" class="err"></div>
+
+    <div class="results">
+      <div class="stat"><div>Length (chars)</div><strong id="len">0</strong></div>
+      <div class="stat"><div>Words</div><strong id="words">0</strong></div>
+      <div class="stat"><div>Vowels</div><strong id="vowels">0</strong></div>
+    </div>
+  </div>
+
+  <script>
+    const vowels = new Set("aeiouAEIOU".split(""));
+    const input = document.getElementById("sentence");
+    const err = document.getElementById("err");
+
+    document.getElementById("go").addEventListener("click", () => {
+      const s = input.value || "";
+      err.textContent = "";
+
+      if (!s.endsWith(".")) {
+        err.textContent = "The sentence must end with a period (.)";
+        return;
+      }
+
+      // Three counters
+      let lenCount = 0;
+      let wordCount = 0;
+      let vowelCount = 0;
+
+      // Character-by-character processing; stop at the final '.'
+      for (let i = 0; i < s.length; i++) {
+        const ch = s[i];
+        if (ch === ".") break;
+
+        lenCount += 1;
+
+        // Words are separated by a single space, no leading/trailing spaces:
+        if (lenCount === 1) wordCount = 1; // first character before the period => first word
+        if (ch === " ") wordCount += 1;
+
+        if (vowels.has(ch)) vowelCount += 1;
+      }
+
+      // Output
+      document.getElementById("len").textContent = lenCount;
+      document.getElementById("words").textContent = wordCount;
+      document.getElementById("vowels").textContent = vowelCount;
+    });
+  </script>
+</body>
+</html>
